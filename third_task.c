@@ -20,7 +20,7 @@ double t_end;
 double *forces; // size = n * 3, (Fx, Fy, Fz) для каждого тела
 
 double dt = 0.1;
-int iteration_count = 1000;
+int iteration_count = 10;
 FILE *output_csv;
 
 // сила на тело q со стороны тела k
@@ -106,15 +106,15 @@ void routine()
         }
 
         // запись в файл
-        if (my_rank == 0)
-        {
-			fprintf(output_csv, "\n%lf", t);
-			for (int i = 0; i < n; i++)
-            {
-				fprintf(output_csv, ",%lf,%lf,%lf\n", bodies_list[i].radius_list[0],
-					bodies_list[i].radius_list[1], bodies_list[i].radius_list[2]);
-			}
-		}
+        // if (my_rank == 0)
+        // {
+		// 	fprintf(output_csv, "\n%lf", t);
+		// 	for (int i = 0; i < n; i++)
+        //     {
+		// 		fprintf(output_csv, ",%lf,%lf,%lf\n", bodies_list[i].radius_list[0],
+		// 			bodies_list[i].radius_list[1], bodies_list[i].radius_list[2]);
+		// 	}
+		// }
 
         t += dt;
     }
@@ -201,17 +201,17 @@ int main(int argc, char** argv)
 	for (int i = 0; i < iteration_count; i++)
     {
     
-        if (my_rank == 0) 
-        {
-            printf("\nIteration %d\n", i + 1);
+        // if (my_rank == 0) 
+        // {
+        //     printf("\nIteration %d\n", i + 1);
 
-            output_csv = fopen("Trajectories.csv", "w");
-            fprintf(output_csv, "t, ");
-            for (int j = 0; j < n; j++)
-            {
-                fprintf(output_csv, "x%d, y%d, z%d ", j + 1, j + 1, j + 1);
-            }
-        }
+        //     output_csv = fopen("Trajectories.csv", "w");
+        //     fprintf(output_csv, "t, ");
+        //     for (int j = 0; j < n; j++)
+        //     {
+        //         fprintf(output_csv, "x%d, y%d, z%d ", j + 1, j + 1, j + 1);
+        //     }
+        // }
 
         // сброс forces и bodies_list для новой итерации
         memcpy(bodies_list, saved_bodies_list, n * sizeof(Body));
@@ -228,14 +228,15 @@ int main(int argc, char** argv)
         if (my_rank == 0)
         {
             total_time += (end - start);
-            printf("Elapsed time = %.5f (sec)\n", end - start);
-            fclose(output_csv);
+            //printf("Elapsed time = %.5f (sec)\n", end - start);
+            //fclose(output_csv);
         }
     }
 
     if (my_rank == 0)
     {
-        printf("\nAverage time per %d iterations: %lf (sec)\n", iteration_count, total_time / iteration_count);
+        //printf("\nAverage time per %d iterations: %lf (sec)\n", iteration_count, total_time / iteration_count);
+        printf("%d,%d,%.6f\n", n, comm_sz, total_time / iteration_count);
     }
 
     free(saved_bodies_list);

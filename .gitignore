@@ -1,3 +1,5 @@
 /build
 
 first_task
+*.png
+*.csv
